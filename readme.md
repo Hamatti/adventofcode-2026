@@ -15,6 +15,7 @@ From this repository in GitHub, you can find the code solutions. For explanation
 ## Personal scoreboard
 
 - Day 1: [code](/src/day_1.py) : [explanation](https://notes.hamatti.org/technology/advent-of-code/2026/day-1)
+- Day 2: [code](/src/day_2.py) : [explanation](https://notes.hamatti.org/technology/advent-of-code/2026/day-2)
 
 ## How to run my code
 
