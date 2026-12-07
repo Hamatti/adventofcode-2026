@@ -1,8 +1,18 @@
+# /// script
+# requires-python = ">=3.14"
+# dependencies = [
+#     "numpy>=2.5.5",
+# ]
+# ///
+
 from abc import ABC
 from collections import deque, defaultdict
 from dataclasses import dataclass
 import re
 from typing import List, Tuple, cast
+
+import numpy as np
+
 
 from utils import read_input, Coordinate, debug
 
@@ -203,7 +213,64 @@ def part_1() -> Coordinate:
 
 
 def part_2() -> Coordinate:
-    raise NotImplementedError("Skipping this one")
+    """
+    Find X.
+
+    I did not come up with this code, my understanding of linear algebra
+    is not at a high enough level.
+
+    Thanks Toni (https://github.com/lamperi/aoc/blob/main/2026/7/solve.py)
+    for his MIT licensed solution that I mostly just copied.
+    """
+    data = read_input(7, mapper)
+
+    # Collect all locations into a set
+    locations = set()
+    for instruction in data:
+        match instruction:
+            case ExactInstruction():
+                locations.add(instruction.location)
+            case RelativeInstruction():
+                locations.add(instruction.location)
+                locations.add(instruction.target)
+            case BetweenInstruction():
+                locations.add(instruction.location)
+                locations.add(instruction.a)
+                locations.add(instruction.b)
+            case _:
+                raise NotImplementedError()
+
+    location_index = {v: i for i, v in enumerate(locations)}
+    height = len(data)
+    width = len(locations)
+
+    # Something something linear algebra
+    A = np.zeros((height, width), dtype=int)
+    B = np.zeros((height, 2), dtype=int)
+    rule = 0
+
+    for instruction in data:
+        match instruction:
+            case ExactInstruction():
+                A[rule, location_index[instruction.location]] = 1
+                B[rule, :] = (instruction.coordinate.x, instruction.coordinate.y)
+            case RelativeInstruction():
+                A[rule, location_index[instruction.location]] = 1
+                A[rule, location_index[instruction.target]] = -1
+                B[rule, :] = instruction.dx, instruction.dy
+            case BetweenInstruction():
+                A[rule, location_index[instruction.location]] = -2
+                A[rule, location_index[instruction.a]] = 1
+                A[rule, location_index[instruction.b]] = 1
+            case _:
+                raise NotImplementedError()
+        rule += 1
+
+    # Oh look, we found X
+    x, _, _, _ = np.linalg.lstsq(A, B)
+    xspot = location_index["X"]
+    x, y = x[xspot, :]
+    return Coordinate(int(x), int(y))
 
 
 if __name__ == "__main__":
@@ -213,3 +280,4 @@ if __name__ == "__main__":
 
     part_2_result = part_2()
     print(f"Part 2: {part_2_result}")
+    assert part_2_result == Coordinate(x=12080, y=15922)
