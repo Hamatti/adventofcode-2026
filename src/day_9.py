@@ -23,17 +23,6 @@ NO_RIGHT = set([None, OBSTRUCTION, VERTICAL, TOP_LEFT, BOTTOM_LEFT])
 
 CANT_CONNECT_TO = {"top": NO_TOP, "right": NO_RIGHT, "down": NO_DOWN, "left": NO_LEFT}
 
-INPUT_MAP = {
-    "|": VERTICAL,
-    "-": HORIZONTAL,
-    "F": TOP_LEFT,
-    "7": TOP_RIGHT,
-    "J": BOTTOM_RIGHT,
-    "L": BOTTOM_LEFT,
-    "#": OBSTRUCTION,
-    ".": DAMAGED,
-}
-
 DIRECTIONS = set(["top", "right", "down", "left"])
 
 
@@ -42,7 +31,7 @@ def mapper(line: str) -> List[str]:
     Each line is_forced a row in grid and each character
     maps to a constant in INPUT_MAP.
     """
-    return [INPUT_MAP[ch] for ch in line]
+    return [ch for ch in line]
 
 
 def how_long_to_print(board: Board) -> int:
