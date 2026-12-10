@@ -11,8 +11,11 @@ class Coordinate:
     x: int
     y: int
 
+    def __lt__(self, other: Coordinate):
+        return self.x < other.x
+
     def __hash__(self):
-        return hash(self.x) ^ hash(self.y)
+        return hash((self.x, self.y))
 
 
 def read_input[T](
