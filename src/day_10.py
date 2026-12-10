@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import defaultdict, deque
 import heapq
 import math
 from typing import List, Tuple
@@ -122,7 +122,7 @@ def find_shortest_path_to_shelter(
     steps_to_shelter: dict[Coordinate, float] = defaultdict(lambda: math.inf)
     steps_to_shelter[start] = manhattan_distance(start, shelter)
 
-    while len(unsolved_positions) > 0:
+    while unsolved_positions:
         _, current = heapq.heappop(unsolved_positions)
         if current == shelter:
             return reconstruct_path(path, shelter)
@@ -160,6 +160,88 @@ def solve_grid(grid: Grid) -> int:
     return steps
 
 
+def distances_to_goal(
+    shelters: List[Coordinate], grid: Grid
+) -> defaultdict[Coordinate, int]:
+    """
+    For a list of shelters, calculates how far
+    every other reachable tile is.
+    """
+    distances = defaultdict(int)
+    for shelter in shelters:
+        distances[shelter] = 0
+    queue = deque(shelters)
+    while queue:
+        current = queue.popleft()
+        for neighbour in allowed_moves(current, grid):
+            if neighbour not in distances:
+                queue.append((neighbour))
+                distances[neighbour] = distances[current] + 1
+    return distances
+
+
+def get_next_moves(
+    positions: Tuple[Coordinate, ...], grid: Grid
+) -> Tuple[Tuple[Coordinate, ...]]:
+    """
+    For all robot locations, calculates where the robot would
+    end up if instructed to move to each direction.
+    """
+    next_moves = []
+    for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
+        robot_moves = []
+        for current in positions:
+            next_position = Coordinate(current.x + dx, current.y + dy)
+            # Move if you can, otherwise stay put.
+            if grid[next_position] == CRYSTAL:
+                robot_moves.append(current)
+            else:
+                robot_moves.append(next_position)
+        next_moves.append(tuple(robot_moves))
+
+    return tuple(next_moves)
+
+
+def find_shortest_broadcast_paths(grid: Grid):
+    """
+    Find the lowest amount of instructions given
+    to all robots in a grid simultaneously
+    so that they all reach their shelter
+    at the same time.
+
+    If a robot is given an instruction to move
+    that they cannot follow, they stay put.
+    """
+    robots = tuple(position for position, tile in grid.items() if tile == ROBOT)
+    shelters = [coord for coord, tile in grid.items() if tile == SHELTER]
+    costs = distances_to_goal(shelters, grid)
+
+    unsolved_positions = [(0, robots, 0)]
+    best_distance = defaultdict(lambda: math.inf)
+    while unsolved_positions:
+        _, robot_positions, distance = heapq.heappop(unsolved_positions)
+        if distance > best_distance[robot_positions]:
+            continue
+        if all(grid.get(robot) == SHELTER for robot in robot_positions):
+            return distance
+        next_distance = distance + 1
+        for next_moves in get_next_moves(robot_positions, grid):
+            if next_distance < best_distance[next_moves]:
+                heapq.heappush(
+                    unsolved_positions,
+                    (
+                        next_distance + max(costs[position] for position in next_moves),
+                        next_moves,
+                        next_distance,
+                    ),
+                )
+                best_distance[next_moves] = next_distance
+
+    # If we went through every possible position
+    # but couldn't find the end, raise an exception
+    raise PathFindingException("Could not find path to end")
+
+
 def part_1() -> int:
     """
     Given multiple grids, calculate the shortest
@@ -179,7 +261,20 @@ def part_1() -> int:
 
 
 def part_2() -> int:
-    raise NotImplementedError()
+    """
+    In part 2, instead of instructing the robots individually,
+    we can only broadcast instructions that all robots
+    in the same grid will follow.
+
+    Then multiply the steps per grid together for
+    final score.
+    """
+    grids = read_multisection_input(10, [section_mapper])
+    score = 1
+    for grid in grids:
+        steps_taken = find_shortest_broadcast_paths(grid)
+        score *= steps_taken
+    return score
 
 
 if __name__ == "__main__":
@@ -189,3 +284,4 @@ if __name__ == "__main__":
 
     part_2_result = part_2()
     print(f"Part 2: {part_2_result}")
+    assert part_2_result == 735112300
