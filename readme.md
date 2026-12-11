@@ -24,6 +24,7 @@ From this repository in GitHub, you can find the code solutions. For explanation
 - Day 9: [code](/src/day_8.py) : [explanation](https://notes.hamatti.org/technology/advent-of-code/2026/day-8)
 - Day 9: [code](/src/day_9.py) : [explanation](https://notes.hamatti.org/technology/advent-of-code/2026/day-9)
 - Day 10: [code](/src/day_10.py) : [explanation](https://notes.hamatti.org/technology/advent-of-code/2026/day-10)
+- Day 11: [code](/src/day_11.py) : [explanation](https://notes.hamatti.org/technology/advent-of-code/2026/day-11)
 
 ## How to run my code
 
